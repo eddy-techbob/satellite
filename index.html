@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人造衛星有效載荷技術解析 - 淺色版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Palette: Clean Professional (Background: #F8FAFC, Accent 1: #0EA5E9, Accent 2: #F97316, Accent 3: #8B5CF6, Text: #1E293B) -->
+    <!-- Narrative Plan:
+    1. Header: Modern light theme introduction.
+    2. Definition Section: High-contrast cards to distinguish Payload vs. Bus.
+    3. Category Overview: Light-themed Donut chart for categorical share.
+    4. Detailed Applications: Soft-shadowed cards with vibrant color coding for each application type.
+    -->
+    <!-- Visualization Plan:
+    1. Payload vs Bus -> Goal: Organize -> Visual: Styled HTML Cards with soft shadows. NO SVG.
+    2. Core Categories Share -> Goal: Compare -> Visual: Donut Chart (Chart.js) with light theme colors. NO SVG.
+    3. Application Breadth -> Goal: Compare -> Visual: Horizontal Bar Chart (Chart.js). NO SVG.
+    -->
+    <!-- Explicitly confirm that NEITHER Mermaid JS NOR SVG were used anywhere in the output -->
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#0EA5E9',      // Sky Blue
+                        secondary: '#F97316',  // Orange
+                        accent: '#8B5CF6',     // Violet
+                        bgMain: '#F8FAFC',     // Slate 50
+                        textDark: '#1E293B',   // Slate 800
+                        textMuted: '#64748B',  // Slate 500
+                        cardBg: '#FFFFFF'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #1E293B;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 450px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .soft-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .nav-glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid #E2E8F0;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen">
+
+    <nav class="sticky top-0 z-50 nav-glass px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-brand tracking-wider">🛰️ SATELLITE<span class="text-textDark">_PAYLOAD</span></h1>
+            <div class="hidden md:flex space-x-6 text-sm font-semibold">
+                <a href="#definition" class="text-textMuted hover:text-brand transition-colors">定義與平台</a>
+                <a href="#categories" class="text-textMuted hover:text-secondary transition-colors">核心分類</a>
+                <a href="#applications" class="text-textMuted hover:text-accent transition-colors">應用場景</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <header class="text-center mb-16">
+            <span class="inline-block px-4 py-1.5 mb-4 text-sm font-bold tracking-widest text-brand uppercase bg-sky-100 rounded-full">
+                技術深度解析
+            </span>
+            <h2 class="text-4xl md:text-5xl font-black text-textDark mb-6">
+                人造衛星有效載荷技術報告
+            </h2>
+            <p class="text-lg md:text-xl max-w-3xl mx-auto text-textMuted leading-relaxed">
+                有效載荷是人造衛星執行任務的核心。從通訊轉發到深空觀測，載荷的設計決定了整顆衛星的戰略價值。
+            </p>
+        </header>
+
+        <section id="definition" class="mb-20">
+            <div class="soft-card rounded-2xl p-8">
+                <h3 class="text-2xl font-bold text-textDark mb-6 border-l-4 border-brand pl-4">什麼是有效載荷？</h3>
+                <p class="text-lg mb-8 text-textMuted">
+                    有效載荷是指人造衛星上直接用於執行特定任務的設備。它是衛星的「貨物」，而衛星平台則是負責運送並支撐其運作的「車輛」。
+                </p>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 hover:shadow-lg transition-shadow">
+                        <div class="flex items-center mb-4">
+                            <span class="text-3xl mr-3">🚀</span>
+                            <h4 class="text-xl font-bold text-textDark">衛星平台 (Bus)</h4>
+                        </div>
+                        <ul class="space-y-3 text-textMuted">
+                            <li class="flex items-center"><span class="w-2 h-2 bg-slate-400 rounded-full mr-3"></span>電力供應與熱能管理</li>
+                            <li class="flex items-center"><span class="w-2 h-2 bg-slate-400 rounded-full mr-3"></span>姿態控制與軌道維持</li>
+                            <li class="flex items-center"><span class="w-2 h-2 bg-slate-400 rounded-full mr-3"></span>遙測、追蹤與控制鏈路</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-sky-50 border border-brand/20 rounded-xl p-6 hover:shadow-lg transition-shadow">
+                        <div class="flex items-center mb-4">
+                            <span class="text-3xl mr-3">📡</span>
+                            <h4 class="text-xl font-bold text-brand">有效載荷 (Payload)</h4>
+                        </div>
+                        <ul class="space-y-3 text-textDark font-medium">
+                            <li class="flex items-center"><span class="w-2 h-2 bg-brand rounded-full mr-3"></span>多波段轉發器與通訊天線</li>
+                            <li class="flex items-center"><span class="w-2 h-2 bg-brand rounded-full mr-3"></span>高解析度光學相機與雷達</li>
+                            <li class="flex items-center"><span class="w-2 h-2 bg-brand rounded-full mr-3"></span>科學探測儀器與原子鐘</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="categories" class="mb-20">
+            <h3 class="text-2xl font-bold text-textDark mb-6 border-l-4 border-secondary pl-4">四大核心分類</h3>
+            
+            <div class="grid lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-1 soft-card rounded-2xl p-6 flex flex-col items-center">
+                    <h4 class="text-sm font-bold text-textMuted mb-6 uppercase tracking-widest">市場份額估算</h4>
+                    <div class="chart-container w-full">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                    <p class="text-xs text-textMuted mt-6 bg-slate-100 p-3 rounded-lg leading-relaxed">
+                        目前的衛星發射任務中，通訊載荷因商業需求旺盛（如低軌衛星星系）而佔據近半比例。
+                    </p>
+                </div>
+
+                <div class="lg:col-span-2 grid sm:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl p-6 border-l-4 border-brand shadow-sm hover:shadow-md transition-shadow">
+                        <h4 class="text-lg font-bold text-brand mb-2">通訊類酬載</h4>
+                        <p class="text-textMuted text-sm leading-relaxed">
+                            負責信號的接收與中繼轉發。關鍵在於頻寬處理能力與頻譜利用效率。
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 border-l-4 border-secondary shadow-sm hover:shadow-md transition-shadow">
+                        <h4 class="text-lg font-bold text-secondary mb-2">對地觀測類</h4>
+                        <p class="text-textMuted text-sm leading-relaxed">
+                            包含光學、紅外線與合成孔徑雷達 (SAR)，提供地球表面的高精度數據。
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 border-l-4 border-accent shadow-sm hover:shadow-md transition-shadow">
+                        <h4 class="text-lg font-bold text-accent mb-2">導航定位類</h4>
+                        <p class="text-textMuted text-sm leading-relaxed">
+                            核心組件為原子鐘，負責發送極其精確的時間戳以進行三維定位。
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 border-l-4 border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+                        <h4 class="text-lg font-bold text-slate-800 mb-2">科學探測類</h4>
+                        <p class="text-textMuted text-sm leading-relaxed">
+                            專為科研量身打造，如粒子感測器、重力感測儀或大型太空望遠鏡。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="applications" class="mb-20">
+            <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl">
+                <h3 class="text-2xl font-bold text-textDark mb-8 text-center underline decoration-brand decoration-4 underline-offset-8">
+                    技術應用與依賴分析
+                </h3>
+                
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                        <h4 class="text-center text-textDark font-bold mb-6">關鍵應用場景技術權重</h4>
+                        <div class="chart-container w-full">
+                            <canvas id="applicationChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="p-4 bg-white rounded-xl border-2 border-brand/10 hover:border-brand/40 transition-colors">
+                            <h5 class="font-bold text-brand flex items-center">
+                                <span class="bg-brand text-white w-6 h-6 rounded-full flex items-center justify-center text-xs mr-2">1</span>
+                                商業通訊與娛樂
+                            </h5>
+                            <p class="text-textMuted text-sm mt-1">衛星直播電視、寬頻網路連接，是產值最高的應用板塊。</p>
+                        </div>
+                        <div class="p-4 bg-white rounded-xl border-2 border-secondary/10 hover:border-secondary/40 transition-colors">
+                            <h5 class="font-bold text-secondary flex items-center">
+                                <span class="bg-secondary text-white w-6 h-6 rounded-full flex items-center justify-center text-xs mr-2">2</span>
+                                資源監測與氣象
+                            </h5>
+                            <p class="text-textMuted text-sm mt-1">透過遙感技術進行植被分析、海洋監測及精確的氣象預報。</p>
+                        </div>
+                        <div class="p-4 bg-white rounded-xl border-2 border-accent/10 hover:border-accent/40 transition-colors">
+                            <h5 class="font-bold text-accent flex items-center">
+                                <span class="bg-accent text-white w-6 h-6 rounded-full flex items-center justify-center text-xs mr-2">3</span>
+                                全球定位服務
+                            </h5>
+                            <p class="text-textMuted text-sm mt-1">支撐著所有智慧型手機導航、航空物流及軍事精確打擊。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-100 border-t border-slate-200 py-12 text-center">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="text-textMuted text-sm font-medium">人造衛星有效載荷技術分析 - 視覺化資訊圖表</p>
+            <p class="text-slate-400 text-xs mt-4 tracking-widest">© 2024 SATELLITE TECH REPORT | DATA ANALYTICS HUB</p>
+        </div>
+    </footer>
+
+    <script>
+        function wrapLabel(label) {
+            if (label.length <= 16) return label;
+            let result = [];
+            let currentLine = '';
+            let words = label.split(' ');
+            if (words.length === 1) {
+                for (let i = 0; i < label.length; i += 16) {
+                    result.push(label.substring(i, i + 16));
+                }
+                return result;
+            }
+            for (let i = 0; i < words.length; i++) {
+                if ((currentLine + words[i]).length > 16) {
+                    if (currentLine.length > 0) {
+                        result.push(currentLine.trim());
+                        currentLine = '';
+                    }
+                }
+                currentLine += words[i] + ' ';
+            }
+            if (currentLine.trim().length > 0) result.push(currentLine.trim());
+            return result;
+        }
+
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            color: '#1E293B',
+            plugins: {
+                legend: {
+                    labels: { color: '#1E293B', font: { family: 'Inter', weight: '600' } }
+                },
+                tooltip: {
+                    backgroundColor: '#FFFFFF',
+                    titleColor: '#0EA5E9',
+                    bodyColor: '#1E293B',
+                    borderColor: '#E2E8F0',
+                    borderWidth: 1,
+                    padding: 12,
+                    displayColors: true,
+                    callbacks: {
+                        title: function(tooltipItems) {
+                            const item = tooltipItems[0];
+                            let label = item.chart.data.labels[item.dataIndex];
+                            return Array.isArray(label) ? label.join(' ') : label;
+                        }
+                    }
+                }
+            }
+        };
+
+        const ctxCategory = document.getElementById('categoryChart').getContext('2d');
+        new Chart(ctxCategory, {
+            type: 'doughnut',
+            data: {
+                labels: ['通訊類 (Communication)', '遙感類 (Remote Sensing)', '導航類 (Navigation)', '科學類 (Scientific)'].map(wrapLabel),
+                datasets: [{
+                    data: [45, 30, 15, 10],
+                    backgroundColor: ['#0EA5E9', '#F97316', '#8B5CF6', '#1E293B'],
+                    hoverOffset: 15,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                ...commonOptions,
+                cutout: '70%',
+                plugins: {
+                    ...commonOptions.plugins,
+                    legend: { position: 'bottom', labels: { padding: 20 } }
+                }
+            }
+        });
+
+        const ctxApp = document.getElementById('applicationChart').getContext('2d');
+        new Chart(ctxApp, {
+            type: 'bar',
+            data: {
+                labels: ['商業通訊應用', '資源監測應用', '導航定位應用', '深空探測應用'].map(wrapLabel),
+                datasets: [{
+                    label: '技術依賴程度',
+                    data: [98, 85, 95, 70],
+                    backgroundColor: '#0EA5E9',
+                    borderRadius: 8,
+                    barThickness: 24
+                }]
+            },
+            options: {
+                ...commonOptions,
+                indexAxis: 'y',
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: '#F1F5F9' },
+                        ticks: { color: '#64748B' }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: '#1E293B', font: { weight: 'bold' } }
+                    }
+                },
+                plugins: {
+                    ...commonOptions.plugins,
+                    legend: { display: false }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
